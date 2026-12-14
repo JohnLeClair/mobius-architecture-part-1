@@ -80,7 +80,8 @@ static void __attribute__ ((noreturn)) halt (void)
             sm_down (sel_sm_block, 0);
         }
     }
-    for (;;)
+
+    while(1)
     {
         asm volatile ("yield");
     }
@@ -113,6 +114,7 @@ static void map_phys (unsigned long space, uint64_t phys, uint64_t addr, uint64_
         {
             o++;
         }
+
         check (ctrl_pd (sel_nova_hst, space, p, d, o, perm, mad), what);
         p += 1UL << o;
         d += 1UL << o;
@@ -258,6 +260,7 @@ static void inject_vtimer (void)
         {
             return;                                         /* still queued */
         }
+
         if (empty && slot < 0)
         {
             slot = i;
@@ -405,16 +408,19 @@ static void validate_platform (void)
         vmm_log ("FATAL: vm.cpu=%u but NOVA brought up only %u core(s)\n", CFG_VM_CPU, hip->cpu_max + 1);
         halt ();
     }
+
     if (g0 < hip->nova_e && hip->nova_p < g1)
     {
         vmm_log ("FATAL: guest RAM overlaps NOVA [%#llx-%#llx)\n", (unsigned long long)hip->nova_p, (unsigned long long)hip->nova_e);
         halt ();
     }
+
     if (g0 < hip->root_e && hip->root_p < g1)
     {
         vmm_log ("FATAL: guest RAM overlaps the root task image\n");
         halt ();
     }
+
     if (hip->sel_gst_arch != EVT_NUM_ARCH || hip->sbw_gst == 0)
     {
         vmm_log ("FATAL: no virtualization support reported by NOVA\n");
@@ -424,6 +430,7 @@ static void validate_platform (void)
 
 static void setup_guest_pd (void)
 {
+    // TODO: I wrote this while half asleep. I need to refactor and possibly comment this. 
     sel_gpd  = sel_alloc ();
     sel_gobj = sel_alloc ();
     sel_ghst = sel_alloc ();
@@ -516,6 +523,6 @@ void vmm_main (struct hip const* h)
     load_guest_image ();
     setup_vcpu ();
 
-    /* Nothing left to do on the boot core */
+    // That's all she wrote - finished. 
     halt ();
 }

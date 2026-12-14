@@ -27,11 +27,11 @@ except ImportError:
 MiB = 1 << 20
 GiB = 1 << 30
 
-# Physical Cadence UARTs on the Zynq UltraScale+ MPSoC
+# Physical Xilinx UARTs on the Zynq UltraScale+ MPSoC 
 UARTS = {"uart0": 0xFF000000, "uart1": 0xFF010000}
 
 # Guest-physical platform layout (mirrors the ZCU102 GIC-400 addresses)
-GUEST_GICD = 0xF9010000          # emulated distributor
+GUEST_GICD = 0xF9010000          # emulated virtual gic interrupt controlelr. 
 GUEST_GICC = 0xF9020000          # backed by the physical GICV (virtual CPU interface)
 PHYS_GICV = 0xF9060000           # GIC-400 GICV page 0 (page 1 aliased at +0x10000)
 
@@ -41,6 +41,7 @@ IMAGE_RESERVE = 16 * MiB         # upper bound reserved for the boot image
 
 SUPPORTED_BOARDS = ("xilinx_zynq_zcu102",)
 
+# TODO: Eventually make this architecture specific.
 
 class ConfigError(Exception):
     pass
@@ -55,7 +56,9 @@ def size(v, what):
         return v
     if not isinstance(v, str):
         raise ConfigError(f"{what}: expected an integer or a string like \"16M\", got {v!r}")
+    
     m = re.fullmatch(r"\s*(0x[0-9a-fA-F]+|\d+)\s*([KMG]?)i?B?\s*", v)
+
     if not m:
         raise ConfigError(f"{what}: cannot parse size '{v}'")
     n = int(m.group(1), 0)
@@ -93,6 +96,7 @@ def table(d, key, where, required=False):
         if required:
             raise ConfigError(f"missing required table [{name}]")
         return {}
+    
     if not isinstance(d[key], dict):
         raise ConfigError(f"'{name}' must be a table")
     return d[key]

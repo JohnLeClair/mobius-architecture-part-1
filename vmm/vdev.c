@@ -10,7 +10,7 @@
 #include "vdev.h"
 
 /* ------------------------------------------------------------------------- */
-/* Virtual console UART (Cadence UART register layout)                        */
+/* Virtual console UART (Xilinx UART register layout)                        */
 /* ------------------------------------------------------------------------- */
 
 #define VU_CR   0x00
@@ -44,6 +44,7 @@ void vuart_flush (struct vuart* v)
     {
         uart_write (v->backend, v->prefix, strlen (v->prefix));
     }
+
     uart_write (v->backend, v->line, v->len);
     con_unlock ();
 
@@ -74,7 +75,7 @@ uint64_t vuart_access (struct vuart* v, uint64_t off, unsigned size, bool write,
 
     if (off >= sizeof (v->regs))
     {
-        return 0;                                   /* RAZ/WI */
+        return 0; 
     }
 
     if (write)
@@ -86,7 +87,7 @@ uint64_t vuart_access (struct vuart* v, uint64_t off, unsigned size, bool write,
             case VU_IDR:  v->regs[VU_IMR / 4] &= ~(uint32_t)val; break;
             case VU_ISR:  v->regs[VU_ISR / 4] &= ~(uint32_t)val; break;
             case VU_SR:
-            case VU_IMR:  break;         /* read-only */
+            case VU_IMR:  break;
             default:      v->regs[off / 4] = (uint32_t)val; break;
         }
         return 0;
@@ -136,6 +137,7 @@ static uint64_t bytes_get (uint8_t const* a, uint64_t idx, unsigned size)
     {
         v |= (uint64_t)a[idx + i] << (8 * i);
     }
+
     return v;
 }
 
@@ -143,7 +145,7 @@ static void bytes_set (uint8_t* a, uint64_t idx, unsigned size, uint64_t v, uint
 {
     for (unsigned i = 0; i < size && idx + i < VGIC_IRQS; i++)
     {
-        a[idx + i] = (uint8_t)(v >> (8 * i)) & mask;
+        a[idx + i] = (uint8_t)(v >> (8 * i)) & mask;   // TODO: For the life of me I cannot remember why I wrote it this way. Lack of caffeine ?
     }
 }
 
@@ -157,6 +159,7 @@ uint64_t vgicd_access (struct vgicd* d, uint64_t off, unsigned size, bool write,
         {
             d->ctlr = v32 & 1;
         }
+
         return d->ctlr;
     }
 
@@ -182,6 +185,7 @@ uint64_t vgicd_access (struct vgicd* d, uint64_t off, unsigned size, bool write,
         {
             d->enable[n] |= v32;
         }
+
         return d->enable[n];
     }
 
@@ -192,6 +196,7 @@ uint64_t vgicd_access (struct vgicd* d, uint64_t off, unsigned size, bool write,
         {
             d->enable[n] &= n ? ~v32 : ~v32 | 0xffff;
         }
+
         return d->enable[n];
     }
 
@@ -201,6 +206,7 @@ uint64_t vgicd_access (struct vgicd* d, uint64_t off, unsigned size, bool write,
         {
             bytes_set (d->prio, off - GICD_IPRIORITYR, size, val, 0xf8);   /* 5 priority bits */
         }
+
         return bytes_get (d->prio, off - GICD_IPRIORITYR, size);
     }
 
@@ -211,9 +217,10 @@ uint64_t vgicd_access (struct vgicd* d, uint64_t off, unsigned size, bool write,
         {
             bytes_set (d->target, idx, size, val, 0x01);
         }
+
         if (idx < 32)
         {
-            return 0x01010101u >> (8 * (4 - (size < 4 ? size : 4)));   /* banked: this CPU */
+            return 0x01010101u >> (8 * (4 - (size < 4 ? size : 4)));
         }
         return bytes_get (d->target, idx, size);
     }
@@ -225,8 +232,9 @@ uint64_t vgicd_access (struct vgicd* d, uint64_t off, unsigned size, bool write,
         {
             d->cfg[n] = v32;
         }
+
         return d->cfg[n];
     }
 
-    return 0;                                       /* everything else RAZ/WI */
+    return 0; 
 }

@@ -130,7 +130,7 @@ UART1 both print to the terminal (quit with `Ctrl-A x`). Use
 To build from a different configuration:
 
 ```bash
-make CONFIG=config/my-partition.toml BUILD=build-my
+make CONFIG=config/my-filenamemake.toml BUILD=build-my
 ```
 
 Expected output (default config):

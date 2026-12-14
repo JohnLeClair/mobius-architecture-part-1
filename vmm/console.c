@@ -74,11 +74,13 @@ void uart_write (struct uart* u, char const* s, unsigned long n)
         {
             while (u->regs[UART_SR] & SR_TXFULL)
             {
+
             }
             u->regs[UART_FIFO] = '\r';
         }
         while (u->regs[UART_SR] & SR_TXFULL)
         {
+            
         }
         u->regs[UART_FIFO] = (uint8_t)*s;
     }

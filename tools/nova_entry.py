@@ -16,12 +16,15 @@ def main():
     entry, phoff = struct.unpack_from("<QQ", d, 0x18)
     phentsize, phnum = struct.unpack_from("<HH", d, 0x36)
     low = None
+
     for i in range(phnum):
         p_type, _, _, _, p_paddr, p_filesz = struct.unpack_from("<IIQQQQ", d, phoff + i * phentsize)
         if p_type == 1 and p_filesz:
             low = p_paddr if low is None else min(low, p_paddr)
+
     if low is None or not low <= entry:
         sys.exit("nova_entry: no loadable segment below the entry point")
+        
     print(hex(entry - low + load))
 
 main()

@@ -15,6 +15,9 @@ API: loads(text) -> dict, load(binary_file) -> dict, raising TOMLDecodeError,
 the same as tomllib.
 """
 
+# TODO:  I cannot remember where I found this and lifted this source code from. I stole it but I dont think 
+#        it was GPLed or anything.
+
 import re
 
 __all__ = ["loads", "load", "TOMLDecodeError"]

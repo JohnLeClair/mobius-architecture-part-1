@@ -6,7 +6,9 @@
 
 #include <stdint.h>
 
-/* Hypercall numbers */
+// I lifted these from NOVA documentation verbaitim. 
+
+// Hypercall numbers
 enum
 {
     HC_IPC_CALL,
@@ -27,7 +29,8 @@ enum
     HC_ASSIGN_INT,
 };
 
-/* Status codes */
+
+//  Status codes
 enum
 {
     S_SUCCESS,
@@ -44,7 +47,7 @@ enum
     S_MEM_CAP,
 };
 
-/* create_pd operations */
+// create_pd operations
 enum
 {
     PD_OP_PD,
@@ -58,7 +61,7 @@ enum
 
 /* create_ec flags */
 #define EC_GUEST  (1u << 0)       /* G: guest EC (vCPU) */
-#define EC_GLOBAL (1u << 1)       /* T: global thread (host) / time offsetting (guest) */
+#define EC_GLOBAL  (1u << 1)       /* T: global thread (host) / time offsetting (guest) */
 #define EC_FPU    (1u << 2)       /* F: FPU access */
 
 /* Memory capability permissions */
@@ -66,7 +69,7 @@ enum
 #define MEM_W    (1u << 1)
 #define MEM_XU   (1u << 2)
 #define MEM_XS   (1u << 3)
-#define MEM_RWX  (MEM_R | MEM_W | MEM_XU | MEM_XS)
+#define MEM_RWX    (MEM_R | MEM_W | MEM_XU | MEM_XS)
 #define PERM_ALL 0x3fu
 
 /* Memory attribute descriptor: CA[2:0], SH[4:3] */
@@ -131,7 +134,7 @@ struct hip
     uint32_t uefi_mmap_size;
     uint16_t uefi_desc_size, uefi_desc_vers;
     uint64_t tmr_frq;
-    uint8_t sbw_obj, sbw_hst, sbw_gst, sbw_dma, sbw_pio, sbw_msr, sbw_r[2];
+    uint8_t    sbw_obj, sbw_hst, sbw_gst, sbw_dma, sbw_pio, sbw_msr, sbw_r[2];
     uint8_t mco_obj, mco_hst, mco_gst, mco_dma, mco_pio, mco_msr, mco_r[2];
     uint16_t cpu_bsp, cpu_max, kid_max, reserved;
     uint16_t sel_hst_arch, sel_hst_nova, sel_gst_arch, sel_gst_nova;
@@ -148,23 +151,28 @@ struct utcb
     {
         uint64_t gpr[31], sp, tpidr, tpidrro;
     } el0;
+
     struct
     {
         uint32_t spsr_abt, spsr_fiq, spsr_irq, spsr_und, dacr, ifsr, hstr, reserved;
     } a32;
+
     struct
     {
         uint64_t sp, tpidr, contextidr, elr, spsr, esr, far, afsr0, afsr1;
         uint64_t ttbr0, ttbr1, tcr, mair, amair, vbar, sctlr, mdscr, reserved;
     } el1;
+
     struct
     {
         uint64_t hcr, hcrx, vpidr, vmpidr, elr, spsr, esr, far, hpfar, reserved;
     } el2;
+
     struct
     {
         uint64_t cntv_cval, cntv_ctl, cntkctl, cntvoff;
     } tmr;
+
     struct
     {
         uint64_t lr[16];
@@ -172,12 +180,14 @@ struct utcb
         uint32_t elrsr, vmcr;
         uint64_t reserved;
     } gic;
+
     struct
     {
         uint64_t gst;
     } sel;
 };
 
+// I came up with this idea of asserts. TODO: Delete. They irritate me more and more 
 _Static_assert (sizeof (struct utcb) == 0x2e8, "UTCB layout mismatch");
 _Static_assert (__builtin_offsetof (struct hip, tmr_frq) == 0x70, "HIP layout mismatch");
 _Static_assert (__builtin_offsetof (struct hip, sel_hst_arch) == 0x90, "HIP layout mismatch");
@@ -200,16 +210,19 @@ static inline uint64_t nova_hc (uint64_t x0, uint64_t x1, uint64_t x2, uint64_t 
     register uint64_t r2 asm ("x2") = x2;
     register uint64_t r3 asm ("x3") = x3;
     register uint64_t r4 asm ("x4") = x4;
-    asm volatile ("svc #0" : "+r"(r0), "+r"(r1), "+r"(r2), "+r"(r3), "+r"(r4) : : "memory");
-    if (out1)
+   asm volatile ("svc #0" : "+r"(r0), "+r"(r1), "+r"(r2), "+r"(r3), "+r"(r4) : : "memory");
+
+   if (out1)
     {
         *out1 = r1;
     }
+
     return r0 & 0xff;
 }
 
 #define HC_ID(sel, flags, nr) ((uint64_t)(sel) << 8 | (uint64_t)((flags) & 0xf) << 4 | (nr))
 
+// TODO: I need to clean this up. I keep forgetting what these do.
 static inline unsigned create_pd (unsigned long sel, unsigned long pd, unsigned op)
 {
     return (unsigned)nova_hc (HC_ID (sel, op, HC_CREATE_PD), pd, 0, 0, 0, 0);
