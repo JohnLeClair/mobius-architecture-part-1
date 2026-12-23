@@ -1,6 +1,6 @@
 # Mobius — FreeRTOS on the NOVA microhypervisor (Xilinx ZCU102)
 
-This was my first attempt at running a root task on Mobius. It runs a FreeRTOS partition running as a virtual machine on the NOVA microhypervisor
+This was my first attempt at Mobius running a root task via NOVA microhypervisor. It runs a FreeRTOS partition running as a virtual machine on the NOVA microhypervisor
 (`NOVA/`, built with `BOARD=xilinx_zynq_zcu102`). The physical core, guest RAM,
 console and scheduling parameters come from one TOML file. The guest's console
 output goes through a virtual UART: every guest write traps into NOVA, which
